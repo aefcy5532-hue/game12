@@ -1,0 +1,117 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Bali Cubes</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        background-color: #f0f2f5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+      }
+
+      #setup,
+      .game-panel {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      #cards {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .tile-row {
+        display: flex;
+        gap: 5px;
+      }
+
+      .tile {
+        width: 30px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #333;
+        border-radius: 4px;
+        font-weight: bold;
+      }
+
+      #choice,
+      #restart,
+      #restartNew {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 15px;
+      }
+
+      button {
+        padding: 10px 20px;
+        cursor: pointer;
+        border-radius: 4px;
+        border: 1px solid #333;
+        background: white;
+        transition: 0.2s;
+      }
+
+      select {
+        padding: 10px;
+        font-size: 16px;
+        border-radius: 4px;
+        border: 1px solid #333;
+        margin-bottom: 20px;
+        width: 150px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #eee;
+      }
+      button:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+      select:hover {
+        background: #ffd2;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="setup">
+      <h1>Bali Cubes</h1>
+      <h3>Choose amount of players</h3>
+      <select id="playersInput">
+        <option value="2">2 Players</option>
+        <option value="3">3 Players</option>
+        <option value="4">4 Players</option>
+        <option value="5">5 Players</option>
+        <option value="6">6 Players</option>
+        <option value="7">7 Players</option>
+        <option value="8">8 Players</option>
+      </select>
+      <button id="startBtn">Start Game</button>
+    </div>
+
+    <div id="game" style="display: none">
+      <div id="cards"></div>
+      <div class="game-panel">
+        <div id="player"></div>
+        <div id="choice"></div>
+      </div>
+    </div>
+    <div id="win"></div>
+    <div id="restart"></div>
+    <div id="restartNew"></div>
+    <script src="main.js"></script>
+  </body>
+</html>
