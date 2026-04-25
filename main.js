@@ -1,160 +1,202 @@
-let countPlayers;
-let playersCards = [];
-let allPlayers;
-let currentPlayer;
-let newDice = 3;
-
-document.querySelector("#startBtn").addEventListener("click", startGame);
-
-function startGame() {
-  allPlayers = parseInt(document.querySelector("#playersInput").value);
-  playersCards = [];
-
-  for (let i = 0; i < allPlayers; i++) {
-    playersCards.push([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+class Player {
+  constructor() {
+    this.cards = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    this.playerEl = Element;
   }
-
-  currentPlayer = 0;
-  document.querySelector("#setup").style.display = "none";
-  document.querySelector("#game").style.display = "block";
-
-  renderCards();
-  renderTurn();
 }
 
-function removeCards(cardsToRemove) {
-  playersCards[currentPlayer] = playersCards[currentPlayer].filter(
-    (card) => !cardsToRemove.includes(card),
-  );
+let players = [];
+let numOfPlayers;
+let activePlayer = 0;
 
-  if (isGameOver()) {
-    restartGame();
-    restartWithNewPlayers();
-    renderCards();
-  }
-  currentPlayer = (currentPlayer + 1) % allPlayers;
-  renderCards();
-  renderTurn();
+let cubeEl;
+let cube1;
+let cube2;
+
+let rerolButton;
+let cubeButton1;
+let cubeButton2;
+
+satartNewGame();
+
+function satartNewGame() {
+  document.querySelector("#turn").innerHTML = "";
+  document.querySelector("#playerContaner").innerHTML = "";
+
+  let playerCountInput = document.createElement("input");
+  playerCountInput.id = "playerCount";
+  playerCountInput.type = "number";
+  playerCountInput.placeholder = "Number of players";
+  document.querySelector("#gameStart").appendChild(playerCountInput);
+
+  let startButton = document.createElement("button");
+  startButton.id = "playerCountButton";
+  startButton.innerText = "Enter";
+  document.querySelector("#gameStart").appendChild(startButton);
+  startButton.addEventListener("click", startGame);
+
+  document.querySelector("footer").innerHTML = "";
 }
 
-function renderTurn() {
-  let d1 = rollDice();
-  let d2 = rollDice();
-
-  let player = document.querySelector("#player");
-  player.innerHTML = `<h3>Turn of Player №${currentPlayer + 1}</h3><p>Has fallen: ${d1} and ${d2}</p>`;
-
-  let b1 = document.createElement("button");
-  b1.innerText = `Remove ${d1} and ${d2}`;
-  if (
-    playersCards[currentPlayer].includes(d1) ||
-    playersCards[currentPlayer].includes(d2)
-  ) {
-    b1.onclick = () => removeCards([d1, d2]);
-  } else {
-    b1.disabled = true;
-  }
-
-  let b2 = document.createElement("button");
-  b2.innerText = `Remove sum: ${d1 + d2}`;
-  if (playersCards[currentPlayer].includes(d1 + d2)) {
-    b2.onclick = () => removeCards([d1 + d2]);
-  } else {
-    b2.disabled = true;
-  }
-
-  const rollNewDice = document.createElement("button");
-  rollNewDice.innerText = `Roll dice x${newDice}`;
-  if (newDice > 0) {
-    rollNewDice.onclick = () => {
-      --newDice;
-      renderTurn();
-    };
-  } else {
-    rollNewDice.disabled = true;
-  }
-
-  let skipbtn = document.createElement("button");
-  skipbtn.innerText = "Pass to next player";
-  skipbtn.onclick = () => {
-    currentPlayer = (currentPlayer + 1) % allPlayers;
-    newDice = 3;
-    renderTurn();
-  };
-
-  let choice = document.querySelector("#choice");
-  choice.innerHTML = "";
-
-  choice.appendChild(b1);
-  choice.appendChild(b2);
-  choice.appendChild(skipbtn);
-  choice.appendChild(rollNewDice);
-}
-
-function renderCards() {
-  let cardsEl = document.querySelector("#cards");
+function renderCards(player) {
+  let cardsEl = player.playerEl.querySelector(".cards");
   cardsEl.innerHTML = "";
 
-  playersCards.forEach((cards, index) => {
-    let block = document.createElement("div");
-
-    block.style.border = "3px solid #bebebe";
-    block.innerHTML = `<h4>Player ${index + 1}</h4>`;
-
-    let row = document.createElement("div");
-    row.className = "tile-row";
-
-    for (let i = 1; i <= 12; i++) {
-      let div = document.createElement("div");
-      div.className = "tile";
-      div.innerText = i;
-      div.style.color = cards.includes(i) ? "red" : "green";
-      div.style.borderColor = cards.includes(i) ? "red" : "green";
-      row.appendChild(div);
+  for (let i = 0; i < 12; i++) {
+    let div = document.createElement("div");
+    div.innerText = i + 1;
+    div.classList.add("card");
+    if (player.cards.includes(i + 1)) {
+      div.style.backgroundColor = "bisque";
+    } else {
+      div.style.backgroundColor = "rgb(232, 255, 168)";
     }
-    block.appendChild(row);
-    cardsEl.appendChild(block);
-  });
-}
-
-function rollDice() {
-  return Math.floor(Math.random() * 6) + 1;
-}
-
-function isGameOver() {
-  if (playersCards[currentPlayer].length == 0) {
-    document.querySelector("#game").style.display = "none";
-    document.querySelector("#win").innerHTML =
-      `<h2 style="color: green;">Win Player №${currentPlayer + 1}!</h2>`;
-    document.querySelector("#choice").innerHTML = "";
-    return true;
+    cardsEl.appendChild(div);
   }
-  return false;
+
+  checkWin(player);
 }
 
-function restartGame() {
-  const restart = document.querySelector("#restart");
-  restart.innerHTML = "";
-  const btn = document.createElement("button");
-  btn.innerText = "Restart";
-  btn.onclick = () => {
-    document.querySelector("#win").innerHTML = "";
-    restart.innerHTML = "";
-    startGame();
-  };
-  restart.appendChild(btn);
+function rollDice(player) {
+  cubeEl.innerHTML = "";
+  cubeEl.style.fontSize = "14px";
+
+  cubeButton1 = document.createElement("button");
+  cubeEl.appendChild(cubeButton1);
+  cubeButton2 = document.createElement("button");
+  cubeEl.appendChild(cubeButton2);
+  rerolButton = document.createElement("button");
+  cubeEl.appendChild(rerolButton);
+  rerolButton.innerText = "Skip";
+
+  cubeButton1.addEventListener("click", () => deleteTwoCards(player));
+  cubeButton2.addEventListener("click", () => deleteOneCard(player));
+  rerolButton.addEventListener("click", () => switchPlayer(player));
+
+  cube1 = Math.floor(Math.random() * 6) + 1;
+  cube2 = Math.floor(Math.random() * 6) + 1;
+
+  cubeButton1.innerText = cube1 + ", " + cube2;
+  cubeButton2.innerText = cube1 + cube2;
+
+  if (
+    !player.cards.includes(cube1) ||
+    !player.cards.includes(cube2) ||
+    cube1 === cube2
+  ) {
+    cubeButton1.disabled = true;
+  }
+  if (!player.cards.includes(cube1 + cube2)) {
+    cubeButton2.disabled = true;
+  }
 }
 
-function restartWithNewPlayers() {
-  const restartNew = document.querySelector("#restartNew");
-  restartNew.innerHTML = "";
-  const btnNew = document.createElement("button");
-  btnNew.innerText = "Restart with a new players";
-  btnNew.onclick = () => {
-    document.querySelector("#setup").style.display = "block";
-    document.querySelector("#restart").innerHTML = "";
-    document.querySelector("#win").innerHTML = "";
-    document.querySelector("#restartNew").innerHTML = "";
-  };
-  restartNew.appendChild(btnNew);
+function reset() {
+  document.querySelector("#turn").innerHTML =
+    "Player " + (activePlayer + 1) + " turn";
+
+  for (let player of players) {
+    player.cards = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    renderCards(player);
+  }
+
+  rollDice(players[0]);
+}
+
+function checkWin(player) {
+  if (player.cards.length === 0) {
+    document.querySelector("#playerContaner").innerHTML =
+      "Player " + (players.indexOf(player) + 1) + " win!";
+    document.querySelector("#playerContaner").style.fontSize = "5em";
+
+    document.querySelector("#cube").innerHTML = "";
+    document.querySelector("#turn").innerHTML = "";
+  }
+}
+
+function deleteOneCard(player) {
+  let index = player.cards.indexOf(cube1 + cube2);
+  player.cards.splice(index, 1);
+
+  switchPlayer(player);
+  renderCards(player);
+}
+
+function deleteTwoCards(player) {
+  let index = player.cards.indexOf(cube1);
+  player.cards.splice(index, 1);
+
+  index = player.cards.indexOf(cube2);
+  player.cards.splice(index, 1);
+
+  switchPlayer(player);
+  renderCards(player);
+}
+
+function switchPlayer() {
+  players[activePlayer].playerEl.style.background =
+    "linear-gradient(135deg, #ff416c, #ff4b2b)";
+
+  activePlayer = (activePlayer + 1) % numOfPlayers;
+  document.querySelector("#turn").innerHTML =
+    "Player " + (activePlayer + 1) + " turn";
+
+  players[activePlayer].playerEl.style.background =
+    "linear-gradient(135deg, #6e8efb, #a777e3)";
+
+  rollDice(players[activePlayer]);
+}
+
+function startGame() {
+  let playerContanerEl = document.querySelector("#playerContaner");
+  playerContanerEl.innerHTML = "";
+  playerContanerEl.style.fontSize = "mediumk";
+  players = [];
+  activePlayer = 0;
+
+  numOfPlayers = document.querySelector("#playerCount").value;
+  for (i = 0; i < numOfPlayers; i++) {
+    let playerN = new Player();
+    playerN.playerEl = document.createElement("div");
+    playerN.playerEl.style.minWidth = "15em";
+    playerN.playerEl.style.background =
+      "linear-gradient(135deg, #ff416c, #ff4b2b)";
+    playerN.playerEl.style.borderRadius = "1em";
+    playerContanerEl.appendChild(playerN.playerEl);
+
+    players.push(playerN);
+
+    let playerWidth = 90 / numOfPlayers;
+    playerN.playerEl.style.width = playerWidth + "%";
+
+    createPlayer(playerN);
+  }
+  players[activePlayer].playerEl.style.background =
+    "linear-gradient(135deg, #6e8efb, #a777e3)";
+
+  let newGameEl = document.createElement("button");
+  newGameEl.id = "newGame";
+  newGameEl.innerText = "Start new game";
+  document.querySelector("footer").appendChild(newGameEl);
+  resetButton = document.querySelector("#newGame");
+  resetButton.addEventListener("click", satartNewGame);
+
+  cubeEl = document.createElement("div");
+  cubeEl.id = "cube";
+  document.querySelector("footer").appendChild(cubeEl);
+
+  document.querySelector("#gameStart").innerHTML = "";
+  reset();
+}
+
+function createPlayer(player) {
+  let playerNumberEl = document.createElement("div");
+  playerNumberEl.innerText = "Player " + (players.indexOf(player) + 1);
+  player.playerEl.appendChild(playerNumberEl);
+  playerNumberEl.style.display = "flex";
+  playerNumberEl.style.justifyContent = "center";
+
+  let cardsEl = document.createElement("div");
+  cardsEl.classList.add("cards");
+  player.playerEl.appendChild(cardsEl);
 }
